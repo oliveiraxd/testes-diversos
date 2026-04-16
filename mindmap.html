@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Framework Masterpro — P.P.A</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #F5F0EB;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+      min-height: 100vh;
+    }
+
+    h1.page-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 20px;
+    }
+
+    /* ── Scroll wrapper ─────────────────────────────────────────── */
+    #scroll-wrapper {
+      overflow-x: auto;
+      overflow-y: auto;
+      width: 100%;
+      max-height: calc(100vh - 100px);
+    }
+
+    /* ── Canvas ─────────────────────────────────────────────────── */
+    #mindmap-wrapper {
+      position: relative;
+      width: 1600px;
+      height: 980px;
+    }
+
+    #lines {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── Center node ────────────────────────────────────────────── */
+    #center-node {
+      position: absolute;
+      z-index: 2;
+      left: 638px; top: 400px;
+      width: 324px;
+      background: #1A2340;
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow: 0 6px 32px rgba(26,35,64,0.35);
+    }
+    #center-node .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      padding: 3px 10px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    #center-node .title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+    #center-node .subtitle {
+      font-size: 12px;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.4;
+    }
+
+    /* ── Generic node card ──────────────────────────────────────── */
+    .node-card {
+      position: absolute;
+      z-index: 2;
+      width: 270px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.10);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .node-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.16);
+    }
+    .node-card .phase-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border-radius: 4px;
+      padding: 2px 8px;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+    .node-card .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 3px;
+    }
+    .node-card .card-subtitle {
+      font-size: 11px;
+      color: #888;
+      margin-bottom: 10px;
+      font-style: italic;
+    }
+    .sub-item {
+      font-size: 11.5px;
+      line-height: 1.35;
+      border-radius: 6px;
+      padding: 5px 9px;
+      margin-bottom: 5px;
+      border-left: 3px solid transparent;
+      transition: background 0.15s;
+    }
+    .sub-item:last-child { margin-bottom: 0; }
+    .sub-item:hover { filter: brightness(0.95); }
+
+    /* ── Objetivo node ──────────────────────────────────────────── */
+    #node-objetivo {
+      position: absolute;
+      z-index: 2;
+      left: 648px; top: 62px;
+      width: 304px;
+      background: #fff8eb;
+      border: 2px solid #E8A020;
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: center;
+      box-shadow: 0 4px 18px rgba(232,160,32,0.18);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    #node-objetivo:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 28px rgba(232,160,32,0.28);
+    }
+    #node-objetivo .obj-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #E8A020;
+      margin-bottom: 6px;
+    }
+    #node-objetivo .obj-text {
+      font-size: 13px;
+      color: #3a2a00;
+      line-height: 1.45;
+    }
+    #node-objetivo strong { color: #b57a00; }
+
+    /* ── Phase colours ──────────────────────────────────────────── */
+    /* Fase 1 — green */
+    #node-fase1 { border-top: 5px solid #2D7A4F; left: 1090px; top: 148px; }
+    #node-fase1 .phase-tag { background: #2D7A4F; }
+    #node-fase1 .card-title { color: #2D7A4F; }
+    #node-fase1 .sub-item { background: #edf7f1; border-left-color: #2D7A4F; color: #1a4a30; }
+
+    /* Fase 2 — blue */
+    #node-fase2 { border-top: 5px solid #2255A4; left: 1090px; top: 590px; }
+    #node-fase2 .phase-tag { background: #2255A4; }
+    #node-fase2 .card-title { color: #2255A4; }
+    #node-fase2 .sub-item { background: #edf2fb; border-left-color: #2255A4; color: #152f6e; }
+
+    /* Fase 3 — violet */
+    #node-fase3 { border-top: 5px solid #6B35A0; left: 240px; top: 590px; }
+    #node-fase3 .phase-tag { background: #6B35A0; }
+    #node-fase3 .card-title { color: #6B35A0; }
+    #node-fase3 .sub-item { background: #f3ecfb; border-left-color: #6B35A0; color: #3a1660; }
+
+    /* Fase 4 — crimson */
+    #node-fase4 { border-top: 5px solid #C0392B; left: 240px; top: 148px; }
+    #node-fase4 .phase-tag { background: #C0392B; }
+    #node-fase4 .card-title { color: #C0392B; }
+    #node-fase4 .sub-item { background: #fcecea; border-left-color: #C0392B; color: #6b1010; }
+
+    /* ── Footer ─────────────────────────────────────────────────── */
+    footer {
+      margin-top: 18px;
+      font-size: 11px;
+      color: #aaa;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Print ───────────────────────────────────────────────────── */
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      body { background: #fff; padding: 0; }
+      h1.page-title { display: none; }
+      footer { display: none; }
+      #scroll-wrapper { overflow: visible; max-height: none; }
+      #mindmap-wrapper { transform: scale(0.58); transform-origin: top left; }
+    }
+  </style>
+</head>
+<body>
+
+<h1 class="page-title">Framework Masterpro · Mapa Mental</h1>
+
+<div id="scroll-wrapper">
+  <div id="mindmap-wrapper">
+
+    <!-- SVG lines (drawn by JS) -->
+    <svg id="lines" xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <!-- ── Center ────────────────────────────────────── -->
+    <div id="center-node">
+      <div class="badge">P.P.A</div>
+      <div class="title">Framework Masterpro</div>
+      <div class="subtitle">Protocolo de Pesquisa Acelerada</div>
+    </div>
+
+    <!-- ── Objetivo Central ──────────────────────────── -->
+    <div id="node-objetivo">
+      <div class="obj-label">Objetivo Central</div>
+      <div class="obj-text">
+        Mudar de <strong>Leitor Passivo</strong><br/>
+        (traduz e sofre com PDFs)<br/>
+        para <strong>Extrator Ativo</strong><br/>
+        (gerencia IA para mineração de dados)
+      </div>
+    </div>
+
+    <!-- ── Fase 1 ─────────────────────────────────────── -->
+    <div id="node-fase1" class="node-card">
+      <span class="phase-tag">Fase 1</span>
+      <div class="card-title">A Caça</div>
+      <div class="card-subtitle">Busca e Filtro de Elite</div>
+      <div class="sub-item">Bases: ScienceDirect · Web of Science · Portal CAPES</div>
+      <div class="sub-item">Strings de busca sempre em inglês</div>
+      <div class="sub-item">Leitura Dinâmica: Chrome "Traduzir para Português"</div>
+      <div class="sub-item">Se relevante → baixar em .DOCX</div>
+    </div>
+
+    <!-- ── Fase 2 ─────────────────────────────────────── -->
+    <div id="node-fase2" class="node-card">
+      <span class="phase-tag">Fase 2</span>
+      <div class="card-title">A Inserção</div>
+      <div class="card-subtitle">O Assistente de Elite</div>
+      <div class="sub-item">Ferramenta: Google Gemini (Pro ou Gratuito)</div>
+      <div class="sub-item">Fazer upload do arquivo .DOCX no Gemini</div>
+      <div class="sub-item">Estratégia: múltiplas contas Google</div>
+    </div>
+
+    <!-- ── Fase 3 ─────────────────────────────────────── -->
+    <div id="node-fase3" class="node-card">
+      <span class="phase-tag">Fase 3</span>
+      <div class="card-title">A Extração</div>
+      <div class="card-subtitle">Interrogação Estratégica</div>
+      <div class="sub-item">Prompt Nivelamento: "Explique parágrafo por parágrafo"</div>
+      <div class="sub-item">Prompt Correlação: Artigo A vs Artigo B</div>
+      <div class="sub-item">Hack Produtividade: recurso "Ouvir" do Gemini</div>
+    </div>
+
+    <!-- ── Fase 4 ─────────────────────────────────────── -->
+    <div id="node-fase4" class="node-card">
+      <span class="phase-tag">Fase 4</span>
+      <div class="card-title">A Consolidação</div>
+      <div class="card-subtitle">Autoria Ética e Execução</div>
+      <div class="sub-item">Regra: nunca copiar e colar o texto gerado</div>
+      <div class="sub-item">Reescrever com sua voz acadêmica</div>
+      <div class="sub-item">Claude AI para refinamento do tom formal</div>
+      <div class="sub-item">Notion Tracker — o "cofre" de todo progresso</div>
+    </div>
+
+  </div><!-- /#mindmap-wrapper -->
+</div><!-- /#scroll-wrapper -->
+
+<footer>Framework Masterpro · P.P.A &mdash; Protocolo de Pesquisa Acelerada</footer>
+
+<script>
+  (function () {
+    const svg = document.getElementById('lines');
+    const wrapper = document.getElementById('mindmap-wrapper');
+    const wrapperRect = wrapper.getBoundingClientRect();
+
+    function nodeCenter(el) {
+      const r = el.getBoundingClientRect();
+      return {
+        x: r.left - wrapperRect.left + r.width / 2,
+        y: r.top  - wrapperRect.top  + r.height / 2,
+      };
+    }
+
+    function drawCurve(x1, y1, x2, y2, color, width, dashed) {
+      const cx = 800; // canvas center x
+      const cy = 500; // canvas center y
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      // Pull control point toward canvas centre for organic curve
+      const ctrlX = mx + (cx - mx) * 0.28;
+      const ctrlY = my + (cy - my) * 0.28;
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', `M ${x1} ${y1} Q ${ctrlX} ${ctrlY} ${x2} ${y2}`);
+      path.setAttribute('stroke', color);
+      path.setAttribute('stroke-width', String(width));
+      path.setAttribute('fill', 'none');
+      path.setAttribute('opacity', '0.45');
+      if (dashed) path.setAttribute('stroke-dasharray', '6 4');
+      svg.appendChild(path);
+    }
+
+    const center = nodeCenter(document.getElementById('center-node'));
+
+    const nodes = [
+      { id: 'node-objetivo', color: '#E8A020', width: 2,   dashed: true  },
+      { id: 'node-fase1',    color: '#2D7A4F', width: 2.5, dashed: false },
+      { id: 'node-fase2',    color: '#2255A4', width: 2.5, dashed: false },
+      { id: 'node-fase3',    color: '#6B35A0', width: 2.5, dashed: false },
+      { id: 'node-fase4',    color: '#C0392B', width: 2.5, dashed: false },
+    ];
+
+    nodes.forEach(({ id, color, width, dashed }) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const p = nodeCenter(el);
+      drawCurve(center.x, center.y, p.x, p.y, color, width, dashed);
+    });
+  })();
+</script>
+
+</body>
+</html>
